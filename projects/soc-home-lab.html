@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>SOC Home Lab - Eduardo Fogaça</title>
+        <link rel="stylesheet" href="../style.css">
+    </head>
+
+    <body>
+        <main>
+
+            <h1>SOC Home Lab</h1>
+
+            <p>
+                <em>Building a Security Operations Center with Elastic SIEM.</em>
+            </p>
+
+            <a href="https://github.com/fogaccacbr/soc-home-lab">
+                Source and Documentation (GitHub)
+            </a>
+
+            <nav aria-labelledby="contents-title">
+                <h2 id="contents-title">Contents</h2>
+    
+                <ol>
+                    <li><a href="#overview">Overview</a></li>
+                    <li><a href="#objectives">Objectives</a></li>
+                    <li><a href="#lab_architecture">Lab Architecture</a></li>
+                    <li><a href="#siem_deployment">SIEM deployment</a></li>
+                    <li><a href="#endpoint_config">Endpoint configuration</a></li>
+                    <li><a href="#attack_sim">Attack Simulations</a></li>
+                    <li><a href="#detection_eng">Detection Engineering</a></li>
+                    <li><a href="#results_dashboards">Results and Dashboard</a></li>
+                    <li><a href="#lessons">Lessons Learned</a></li>
+                    <li><a href="#improvements">Future Improvements</a></li>
+                </ol>
+            </nav>
+    
+            <hr>
+    
+            <h2 id="overview">1. Overview</h2>
+    
+            <p>
+                A self-built Security Operations Center lab designed to
+                practice security monitoring, attack investigation and
+                detection engineering in an isolated environment.
+            </p>
+    
+            <h2 id="objectives">2. Objectives</h2>
+    
+            <ul>
+                <li>Deploy and configure an Elastic SIEM.</li>
+                <li>Collect and investigate Windows endpoint telemetry.</li>
+                <li>Emulate attacks in an isolated network and map them to MITRE ATT&amp;CK.</li>
+                <li>Build, validate and document custom detection rules.</li>
+            </ul>
+    
+    
+            <h2 id="lab_architecture">3. Lab Architecture</h2>
+            <p>I built the lab in VMware Workstation using three virtual machines on an isolated network, with separate NAT adapters for updates.</p>
+            <ul>
+                <li><strong>Ubuntu Server:</strong> Elasticsearch, Kibana and Fleet Server.</li>
+                <li><strong>Windows 10:</strong> monitored endpoint and attack target.</li>
+                <li><strong>Parrot OS:</strong> controlled attack emulation.</li>
+            </ul>
+    
+            <h2 id="siem_deployment">4. SIEM Deployment</h2>
+            <p>I deployed a single-node Elastic Stack 9.5 on Ubuntu Server and restricted incoming connections with UFW to the ports needed by the lab. I configured Fleet to enroll agents and corrected its initial output address so the endpoint could ship logs over the isolated network.</p>
+            <p>I verified ingestion in Kibana Discover using the server's own SSH authentication events before onboarding Windows.</p>
+    
+            <h2 id="endpoint_config">5. Endpoint Configuration</h2>
+            <p>I enabled advanced Windows audit policies, process command-line auditing and PowerShell logging. I installed Sysmon with the sysmon-modular configuration and enrolled Elastic Agent with the Windows, System and Elastic Defend integrations.</p>
+            <p>Elastic Defend ran in detect mode so that the simulations could proceed while generating telemetry. I confirmed that Security, Sysmon and PowerShell events reached Elasticsearch.</p>
+    
+            <h2 id="attack_sim">6. Attack Simulations</h2>
+            <p>I investigated six controlled scenarios in Kibana Discover:</p>
+            <ul>
+                <li>Port scanning (T1046): firewall packet-drop events (5152).</li>
+                <li>SMB/RPC enumeration (T1135, T1087): anonymous logon and authentication failure events (4624, 4625).</li>
+                <li>SMB password guessing (T1110.001): repeated failures followed by successful network authentication.</li>
+                <li>Scheduled-task persistence (T1053.005): task creation (4698), without a real payload.</li>
+                <li>Access to a decoy file on an SMB share (T1039): share and file-access events (5140, 5145).</li>
+                <li>Automated share crawling (T1039, T1119): a high volume of detailed share-access events.</li>
+            </ul>
+    
+            <h2 id="detection_eng">7. Detection Engineering</h2>
+            <p>I built four custom rules in Elastic Security, using different detection methods according to the behavior being investigated.</p>
+            <ul>
+                <li><strong>SMB brute force:</strong> an EQL sequence correlating four failed logons and a successful network logon for the same user and source IP within one minute.</li>
+                <li><strong>Honey-file access:</strong> a KQL query targeting access to a decoy file in the Finances share.</li>
+                <li><strong>Mass file scanning:</strong> a threshold rule matching at least 20 detailed share-access events from one source IP within two minutes.</li>
+                <li><strong>Scheduled-task creation:</strong> a KQL rule combining Windows event 4698 with process telemetry for scheduled-task creation.</li>
+            </ul>
+            <p>The reconnaissance and enumeration exercises were investigated with hunting queries rather than dedicated alerting rules. The four custom rules are documented and available as a native Kibana export and Sigma equivalents, with translation limitations noted in the repository.</p>
+            <p><a href="https://github.com/fogaccacbr/soc-home-lab/tree/main/detections">Detection rule definitions</a></p>
+    
+            <h2 id="results_dashboards">8. Results and Dashboard</h2>
+            <p>I validated the custom rules by repeating the corresponding simulations. I also built a Kibana dashboard with an attack timeline, source-IP and failed-logon charts, and an alerts table to support reconstruction of the activity.</p>
+            <p>The companion <a href="soc-detection-validator.html">SOC Detection Validator</a> later reported alerts for all four configured scenarios in one documented run. This is evidence of coverage in the lab, not a claim of complete detection coverage.</p>
+    
+            <h2 id="lessons">9. Lessons Learned</h2>
+            <ul>
+                <li>Detection depends on the telemetry collected; audit policy must be configured before the relevant evidence exists.</li>
+                <li>Correlating related events provides more context than isolated authentication failures.</li>
+                <li>Decoy files and volume-based rules address different patterns of data collection.</li>
+                <li>Windows security defaults can prevent attack behaviors that must be deliberately enabled for controlled testing.</li>
+            </ul>
+    
+            <h2 id="improvements">10. Future Improvements</h2>
+            <ul>
+                <li>Expand the lab with credential-dumping and RDP lateral-movement simulations.</li>
+            </ul>
+            <p>All exercises were performed on systems I own in an isolated lab using intentionally weak test credentials.</p>
+    
+            <hr>
+
+        </main>
+        <footer>
+            <nav aria-label="Site navigation">
+                <a href="../index.html">Home</a>
+                <a href="index.html">Projects</a>
+            </nav>
+        </footer>
+
+    </body>
+
+</html>

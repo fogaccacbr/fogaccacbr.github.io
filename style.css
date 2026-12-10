@@ -1,0 +1,46 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0 auto;
+    max-width: 76ch;
+    padding: 2rem 1rem;
+    font-family: system-ui, sans-serif;
+    line-height: 1.65;
+    color: #000000;
+    background: #FFFFF0;
+    overflow-wrap: anywhere;
+}
+
+h1,
+h2 {
+    line-height: 1.25;
+}
+
+a {
+    color: #174ea6;
+    text-underline-offset: 0.15em;
+}
+
+a:visited {
+    color: #63328a;
+}
+
+a:focus-visible {
+    outline: 3px solid #174ea6;
+    outline-offset: 3px;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid #a1a1a1;
+    margin: 2rem 0;
+}
+
+footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+}
