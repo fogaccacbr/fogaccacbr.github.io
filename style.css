@@ -44,3 +44,54 @@ footer nav {
     gap: 1rem;
     margin-top: 2rem;
 }
+
+body:where(.about) {
+    max-width: 720px;
+    margin: 40px auto;
+    padding: 0 20px;
+    font-size: 17px;
+    line-height: 1.6;
+    position: relative;
+}
+
+.portrait {
+    position: absolute;
+    right: calc(100% + 40px);
+    top: 30px;
+    width: 210px;
+    height: 330px;
+    object-fit: cover;
+    object-position: top;
+}
+
+@media (max-width: 1300px) {
+    .portrait {
+        position: static;
+        width: 180px;
+        display: block;
+        margin-bottom: 20px;
+    }
+}
+
+.certification {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding: 25px 0;
+    border-bottom: 1px solid #555;
+}
+
+.certification img {
+    width: 110px;
+    height: auto;
+}
+
+.certification h2 {
+    font-size: 18px;
+    margin: 0;
+}
+
+.certification p {
+    font-size: 14px;
+    line-height: 1.6;
+}
