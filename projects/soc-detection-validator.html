@@ -6,6 +6,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>SOC Detection Validator - Eduardo Fogaça</title>
         <link rel="stylesheet" href="../style.css">
+        <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
     </head>
 
     <body>
@@ -34,12 +35,12 @@
                     <li><a href="#improvements">Limitations and Future Improvements</a></li>
                 </ol>
             </nav>
-    
+
             <hr>
-    
+
             <h2 id="overview">1. Overview</h2>
             <p>I built a Python tool to automate the process of re-running attacks from my <a href="soc-home-lab.html">SOC Home Lab</a> and checking whether the expected Elastic Security rules generate alerts. The project replaces manual verification in Kibana with a repeatable validation workflow and a timestamped Markdown report.</p>
-    
+
             <h2 id="objectives">2. Objectives</h2>
             <ul>
                 <li>Test existing detection rules after changes to endpoint telemetry or rule configuration.</li>
@@ -47,11 +48,11 @@
                 <li>Measure time to detection and document scenario coverage.</li>
                 <li>Keep offensive and defensive credentials separated.</li>
             </ul>
-    
+
             <h2 id="architecture">3. Architecture</h2>
             <p>I introduced a dedicated Ubuntu orchestrator VM on the defensive side of the lab. It starts simulations on Parrot over SSH and queries Elasticsearch through HTTPS with a scoped, read-only API key and a trusted CA certificate. The attacker does not hold SIEM credentials.</p>
             <p>The Windows endpoint continues to forward telemetry through Elastic Agent. The orchestrator checks the resulting alerts without modifying the SIEM.</p>
-    
+
             <h2 id="implementation">4. Implementation</h2>
             <p>The tool uses Python, PyYAML and the Elasticsearch client. Scenario definitions live in <code>scenarios.yaml</code>, rather than being hard-coded into the validation logic. Credentials and connection settings for Elasticsearch are loaded from environment variables.</p>
             <ol>
@@ -62,7 +63,7 @@
                 <li>Write the outcome of each scenario to <code>report.md</code>.</li>
             </ol>
             <p>Each scenario receives one of three outcomes: <strong>Detected</strong>, <strong>Not detected</strong>, or <strong>Attack failed</strong>. This prevents a missing simulation success signal from being treated as a detection gap.</p>
-    
+
             <h2 id="scenarios">5. Validation Scenarios</h2>
             <ul>
                 <li>SMB password guessing (T1110.001).</li>
@@ -71,7 +72,7 @@
                 <li>Scheduled-task persistence (T1053.005).</li>
             </ul>
             <p>Each scenario specifies a command, success signal, expected rule name and timeout, with an optional cleanup command. The current configuration uses a ten-minute timeout for each scenario.</p>
-    
+
             <h2 id="results">6. Results</h2>
             <p>The validator exposed a gap in the original lab: scheduled-task creation could be found in the logs but had no dedicated alerting rule. I added a KQL rule combining Windows task-creation events and process telemetry, then re-ran the validation.</p>
             <p>The repository documents a subsequent run with all four configured scenarios detected:</p>
@@ -82,7 +83,7 @@
                 <li>Scheduled-task persistence: 31 seconds.</li>
             </ul>
             <p>These are observations from one lab run, not performance benchmarks or proof of complete ATT&amp;CK coverage.</p>
-    
+
             <h2 id="lessons">7. Lessons Learned</h2>
             <p>I developed the Python implementation with AI assistance while making architectural decisions, troubleshooting against the live lab and validating the workflow end to end.</p>
             <ul>
@@ -91,7 +92,7 @@
                 <li>Repeatable tests require consistent initial conditions; clearing previous downloads restored the expected volume of file-access events.</li>
                 <li>Distinguishing a failed simulation from a missing alert makes troubleshooting more precise.</li>
             </ul>
-    
+
             <h2 id="improvements">8. Limitations and Future Improvements</h2>
             <p>The current tool processes scenarios sequentially and identifies matching alerts by rule name and timestamp. Timing depends on the rule schedule, and duplicate alerts are not suppressed by the validator. The current cleanup path only runs after a detection succeeds.</p>
             <ul>
@@ -100,7 +101,7 @@
                 <li>Generate an ATT&amp;CK Navigator layer from validation results.</li>
             </ul>
             <p>All simulations were performed on systems I own within an isolated lab.</p>
-    
+
             <hr>
 
         </main>
